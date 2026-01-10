@@ -103,17 +103,22 @@ create table shipments(id serial, product_name text, quantity int, destination t
 insert into shipments(product_name, quantity, destination) values('bananas', 1000, 'Europe');
 insert into shipments(product_name, quantity, destination) values('coffee', 500, 'USA');
 commit;
+```
 
 # 6. Изучение уровней изоляции.
 
 Проверьте текущий уровень изоляции с помощью команды:
 
+```
 show transaction isolation level;
+```
+Результпт:
 ```
 **transaction_isolation** 
 -----------------------
  read committed
 (1 row)
+```
 
 
 ##    TRANSACTION ISOLATION LEVEL READ COMMITTED;
@@ -122,13 +127,15 @@ show transaction isolation level;
 ```
 begin;
 insert into shipments(product_name, quantity, destination) values('sugar', 300, 'Asia');
-'''
+```
 
 ###    tty2 console user2
+
 ```
 begin;
 select \* from shipments;
 ```
+
 В выборку в этой сессии попали только те данные, которые были вставлены сразу же после создания таблицы потому, что на этом уровне изоляции (кстати - по умолчанию)
 READ COMMITTED **не допускается чтение незафиксированных данных**.
 
@@ -138,15 +145,20 @@ READ COMMITTED **не допускается чтение незафиксиро
 
 ## TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 ###  tty1 console user1
+
 ```
 begin;
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 SHOW TRANSACTION ISOLATION LEVEL;
 ```
+
+Результат:
+```
 **transaction_isolation** 
 -----------------------
  repeatable read
 (1 row)
+```
 
 insert into shipments(product_name, quantity, destination) values('bananas', 2000, 'Africa');
 
@@ -161,9 +173,9 @@ select \* from shipments;
 
 Завершите первую транзакцию с помощью commit; и снова выполните select \* from shipments во второй сессии. Видите ли вы новую запись теперь?
 ### tty1 console user1
-
+```
 COMMIT;
-
+```
 
 ### tty2 console user2
 В выборку во второй сессии все еще не попала новая запись потому, что на уровне изоляци Repeatable Read приложение должно быть готово 
